@@ -1,0 +1,1 @@
+/home/prem/work/git/odoo/odoo/custom_addons/pos_kitchen_order_tracking_20261105/README.md
