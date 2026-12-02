@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="tracking_page" name="POS Order Tracking">&lt;!DOCTYPE html&gt;
+        <html t-att-lang="(request.env.lang or 'en_US').replace('_', '-')">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex"/>
+                <meta name="theme-color" content="#714B67"/>
+                <link rel="icon" t-attf-href="/web/image/res.company/#{order.company_id.id}/logo/64x64"/>
+                <title>Order #<t t-out="status['tracking_number']"/> - <t t-out="status['shop']"/></title>
+                <link rel="stylesheet" href="/pos_kitchen_order_tracking/static/src/tracking/tracking.css"/>
+            </head>
+            <body t-attf-class="kt-is-#{status['kitchen_state']}">
+                <main id="kt-root"
+                      t-att-data-status="status_json"
+                      t-att-data-status-url="status_url"
+                      t-att-data-order-token="order.access_token"
+                      t-att-data-push="'1' if order.config_id.kitchen_web_push else '0'">
+                    <div class="kt-shop" t-out="status['shop']"/>
+
+                    <section class="kt-card kt-hero">
+                        <small>Your order number</small>
+                        <div class="kt-number" t-out="status['tracking_number']"/>
+                        <p class="kt-message" id="kt-message">&#160;</p>
+                        <p class="kt-sub" id="kt-sub">&#160;</p>
+                        <button type="button" class="kt-alert-btn" id="kt-alert-btn">🔔 Alert me when it's ready</button>
+                    </section>
+
+                    <section class="kt-card">
+                        <ol class="kt-steps" id="kt-steps">
+                            <li class="kt-step" data-step="new"><span class="kt-dot">1</span>Order received<span class="kt-step-time" data-time="received_at"/></li>
+                            <li class="kt-step" data-step="preparing"><span class="kt-dot">2</span>Being prepared</li>
+                            <li class="kt-step" data-step="ready"><span class="kt-dot">3</span>Ready<span class="kt-step-time" data-time="ready_at"/></li>
+                            <li class="kt-step" data-step="done"><span class="kt-dot">4</span>Served / picked up</li>
+                        </ol>
+                    </section>
+
+                    <section class="kt-card">
+                        <h2>Your order</h2>
+                        <ul class="kt-items" id="kt-items">
+                            <li t-foreach="status['items']" t-as="item">
+                                <span class="kt-qty"><t t-out="('%g' % item['qty'])"/>×</span>
+                                <span t-out="item['name']"/>
+                            </li>
+                        </ul>
+                        <div class="kt-meta">
+                            <span t-if="status['table']">📍 <t t-out="status['table']"/></span>
+                            <span t-if="status['preset']" t-out="status['preset']"/>
+                            <span t-if="status['reference']" t-out="status['reference']"/>
+                        </div>
+                    </section>
+
+                    <div class="kt-foot" id="kt-foot">This page updates automatically.</div>
+
+                    <!-- Translatable texts used by the script -->
+                    <div hidden="hidden" id="kt-texts">
+                        <span data-key="none">We have received your order.</span>
+                        <span data-key="none_sub">It will be sent to the kitchen shortly.</span>
+                        <span data-key="new">Order received</span>
+                        <span data-key="new_sub">The kitchen will start on it very soon.</span>
+                        <span data-key="preparing">Your order is being prepared</span>
+                        <span data-key="preparing_sub">We will let you know as soon as it is ready.</span>
+                        <span data-key="ready">Your order is ready!</span>
+                        <span data-key="ready_sub_table">We are bringing it to your table.</span>
+                        <span data-key="ready_sub">Please pick it up at the counter.</span>
+                        <span data-key="done">Enjoy your meal!</span>
+                        <span data-key="done_sub">Thank you for your order.</span>
+                        <span data-key="cancel">This order was cancelled</span>
+                        <span data-key="cancel_sub">Please ask a member of staff for help.</span>
+                        <span data-key="notif_title">Your order is ready!</span>
+                        <span data-key="alerts_on">🔔 Alerts on — keep this page open</span>
+                        <span data-key="push_on">✅ We'll notify you when it's ready — you can close this page</span>
+                        <span data-key="push_denied">Notifications are blocked in your browser. Keep this page open instead.</span>
+                        <span data-key="push_error">Notifications aren't available in this browser. Keep this page open and we'll alert you here.</span>
+                        <span data-key="push_ios">On iPhone: tap Share › Add to Home Screen, open it from there and tap again to get notifications. Or keep this page open.</span>
+                        <span data-key="offline">Connection lost, retrying…</span>
+                        <span data-key="updated">This page updates automatically.</span>
+                    </div>
+                </main>
+                <script src="/pos_kitchen_order_tracking/static/src/push/push_client.js" defer="defer"/>
+                <script src="/pos_kitchen_order_tracking/static/src/tracking/tracking.js" defer="defer"/>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="pos_kitchen_order_tracking.ConfirmationPage" t-inherit="pos_self_order.ConfirmationPage" t-inherit-mode="extension">
+        <xpath expr="//span[hasclass('tracking-number')]/.." position="after">
+            <t t-if="confirmedOrder and selfOrder.config.self_ordering_mode === 'mobile' and selfOrder.config.kitchen_tracking_enabled">
+                <t t-set="kitchenStep" t-value="selfOrder.getKitchenStep(confirmedOrder)"/>
+                <div class="o_kt_status bg-white w-100 w-md-auto mt-3 py-3 px-4 rounded-4 border border-light">
+                    <div class="o_kt_steps d-flex justify-content-between gap-2">
+                        <div t-attf-class="o_kt_step {{ kitchenStep >= 0 ? 'o_kt_on' : '' }}">
+                            <i class="fa fa-check-circle"/>
+                            <span>Received</span>
+                        </div>
+                        <div t-attf-class="o_kt_step {{ kitchenStep >= 1 ? 'o_kt_on' : '' }}">
+                            <i class="fa fa-fire"/>
+                            <span>Preparing</span>
+                        </div>
+                        <div t-attf-class="o_kt_step {{ kitchenStep >= 2 ? 'o_kt_on' : '' }}">
+                            <i class="fa fa-bell"/>
+                            <span>Ready</span>
+                        </div>
+                    </div>
+                    <div class="mt-2 fw-bold" t-attf-class="{{ selfOrder.getKitchenState(confirmedOrder) === 'ready' ? 'text-success' : 'text-muted' }}">
+                        <t t-esc="selfOrder.getKitchenLabel(confirmedOrder)"/>
+                    </div>
+                    <a t-if="selfOrder.getTrackingUrl(confirmedOrder)" t-att-href="selfOrder.getTrackingUrl(confirmedOrder)"
+                        target="_blank" class="btn btn-outline-primary btn-sm mt-2">
+                        <i class="fa fa-map-marker me-1"/>Track my order
+
+                    </a>
+                </div>
+            </t>
+        </xpath>
+    </t>
+    <!-- "My orders" page: kitchen status badge + tracking link per order -->
+    <t t-name="pos_kitchen_order_tracking.OrdersHistoryPage" t-inherit="pos_self_order.OrdersHistoryPage" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_so_order_header')]//span[hasclass('badge')]" position="before">
+            <t t-set="kState" t-value="selfOrder.config.kitchen_tracking_enabled ? selfOrder.getKitchenState(order) : 'none'"/>
+            <span t-if="kState !== 'none'"
+                  class="badge py-2 rounded-pill o_kt_badge"
+                  t-att-class="{
+                      'text-bg-info': kState === 'new',
+                      'text-bg-warning': kState === 'preparing',
+                      'text-bg-success': kState === 'ready',
+                      'text-bg-secondary': kState === 'done',
+                      'text-bg-danger': kState === 'cancel',
+                  }">
+                <i t-if="kState === 'ready'" class="fa fa-bell me-1"/>
+                <t t-esc="selfOrder.getKitchenLabel(order)"/></span>
+            <a t-if="kState !== 'none' and selfOrder.getTrackingUrl(order)"
+               t-att-href="selfOrder.getTrackingUrl(order)" target="_blank"
+               class="p-2 text-primary" title="Track my order" t-on-click.stop="() => {}">
+                <i class="fa fa-map-marker" aria-hidden="true"/>
+            </a>
+        </xpath>
+    </t>
+</templates>

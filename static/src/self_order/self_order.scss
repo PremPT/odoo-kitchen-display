@@ -1,0 +1,28 @@
+.o_kt_status {
+    max-width: 420px;
+}
+.o_kt_steps .o_kt_step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1 1 0;
+    color: #adb5bd;
+    font-size: 0.85rem;
+    .fa {
+        font-size: 1.5rem;
+    }
+    &.o_kt_on {
+        color: var(--primary, #714b67);
+        font-weight: 600;
+    }
+}
+.o_kt_badge .fa-bell {
+    animation: o_kt_ring 1.2s ease-in-out infinite;
+}
+@keyframes o_kt_ring {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(15deg); }
+    40% { transform: rotate(-15deg); }
+    60% { transform: rotate(8deg); }
+}

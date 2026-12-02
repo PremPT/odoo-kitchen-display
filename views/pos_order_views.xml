@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Order form: kitchen status, buttons and timestamps -->
+    <record id="view_pos_order_form_kitchen" model="ir.ui.view">
+        <field name="name">pos.order.form.kitchen</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_kitchen_start" string="Start Preparing" type="object"
+                        invisible="kitchen_state != 'new'"/>
+                <button name="action_kitchen_ready" string="Mark Ready" type="object" class="btn-success"
+                        invisible="kitchen_state not in ('new', 'preparing')"/>
+                <button name="action_kitchen_done" string="Served / Picked Up" type="object"
+                        invisible="kitchen_state != 'ready'"/>
+                <button name="action_kitchen_resend" string="Send to Kitchen" type="object"
+                        invisible="kitchen_state not in ('none', 'cancel') or state == 'cancel'"
+                        confirm="Send this order to the kitchen display?"/>
+                <button name="action_open_kitchen_tracking" string="Customer Tracking Page" type="object"
+                        invisible="kitchen_state == 'none'"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Kitchen" name="kitchen">
+                    <group>
+                        <group>
+                            <field name="kitchen_state" widget="badge"
+                                   decoration-info="kitchen_state == 'new'"
+                                   decoration-warning="kitchen_state == 'preparing'"
+                                   decoration-success="kitchen_state == 'ready'"
+                                   decoration-muted="kitchen_state in ('done', 'none')"
+                                   decoration-danger="kitchen_state == 'cancel'"/>
+                            <field name="kitchen_updated" invisible="not kitchen_updated"/>
+                            <field name="kitchen_prep_minutes" invisible="not kitchen_ready_at"/>
+                            <field name="kitchen_tracking_url" widget="url" invisible="kitchen_state == 'none'"/>
+                        </group>
+                        <group>
+                            <field name="kitchen_received_at"/>
+                            <field name="kitchen_started_at"/>
+                            <field name="kitchen_ready_at"/>
+                            <field name="kitchen_done_at"/>
+                        </group>
+                    </group>
+                    <field name="lines" readonly="1" nolabel="1">
+                        <list>
+                            <field name="full_product_name"/>
+                            <field name="qty"/>
+                            <field name="customer_note"/>
+                            <field name="kitchen_done"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_order_tree_kitchen" model="ir.ui.view">
+        <field name="name">pos.order.list.kitchen</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="tracking_number" position="after">
+                <field name="kitchen_state" widget="badge" optional="show"
+                       decoration-info="kitchen_state == 'new'"
+                       decoration-warning="kitchen_state == 'preparing'"
+                       decoration-success="kitchen_state == 'ready'"
+                       decoration-danger="kitchen_state == 'cancel'"/>
+                <field name="kitchen_prep_minutes" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_pos_order_filter_kitchen" model="ir.ui.view">
+        <field name="name">pos.order.search.kitchen</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="posted" position="after">
+                <separator/>
+                <filter string="In Kitchen" name="kitchen_active"
+                        domain="[('kitchen_state', 'in', ('new', 'preparing'))]"/>
+                <filter string="Ready" name="kitchen_ready" domain="[('kitchen_state', '=', 'ready')]"/>
+                <filter string="Served / Picked Up" name="kitchen_done" domain="[('kitchen_state', '=', 'done')]"/>
+            </filter>
+            <xpath expr="//search" position="inside">
+                <filter string="Kitchen Status" name="group_kitchen_state" context="{'group_by': 'kitchen_state'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

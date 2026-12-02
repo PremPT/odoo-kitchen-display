@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_kitchen" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pos_kitchen_order_tracking</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="pos_self_order.res_config_settings_view_form_menu"/>
+        <field name="arch" type="xml">
+            <block id="self_ordering_section" position="after">
+                <block title="Kitchen Display &amp; Order Tracking" id="pos_kitchen_tracking_section">
+                    <setting string="Kitchen Display &amp; Order Tracking"
+                            help="Push orders to a live kitchen screen, alert the cashier and the customer when the order is ready, and let QR customers track their order.">
+                        <field name="pos_kitchen_tracking_enabled"/>
+                        <div class="mt-2" invisible="not pos_kitchen_tracking_enabled">
+                            <div class="content-group row">
+                                <label for="pos_kitchen_send_on" class="col-lg-4" string="Send to kitchen"/>
+                                <field name="pos_kitchen_send_on"/>
+                            </div>
+                            <button class="btn-link p-0 mt-2" icon="oi-arrow-right" name="action_open_kitchen_display"
+                                    type="object" string="Open Kitchen Display"/>
+                        </div>
+                    </setting>
+                    <setting string="Preparation timers"
+                            help="Cards change color on the kitchen display when an order waits too long."
+                            invisible="not pos_kitchen_tracking_enabled">
+                        <div class="content-group row">
+                            <label for="pos_kitchen_warning_minutes" class="col-lg-6" string="Warning after (min)"/>
+                            <field name="pos_kitchen_warning_minutes" class="col-lg-2"/>
+                        </div>
+                        <div class="content-group row">
+                            <label for="pos_kitchen_late_minutes" class="col-lg-6" string="Late after (min)"/>
+                            <field name="pos_kitchen_late_minutes" class="col-lg-2"/>
+                        </div>
+                        <div class="content-group row">
+                            <label for="pos_kitchen_done_display_minutes" class="col-lg-6" string="Keep served orders (min)"/>
+                            <field name="pos_kitchen_done_display_minutes" class="col-lg-2"/>
+                        </div>
+                    </setting>
+                    <setting string="Push notification when ready"
+                            help="Free browser notification (Web Push) for QR customers who tap 'Notify me' – arrives even if they closed the page. No provider or account needed. Requires HTTPS."
+                            invisible="not pos_kitchen_tracking_enabled">
+                        <field name="pos_kitchen_web_push"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

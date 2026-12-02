@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_kitchen_order_tracking.KitchenDisplay">
+        <div class="o_kd d-flex flex-column h-100">
+            <!-- Loading -->
+            <div t-if="state.loading" class="d-flex flex-grow-1 align-items-center justify-content-center">
+                <span class="spinner-border text-light"/>
+            </div>
+
+            <!-- Config picker -->
+            <div t-elif="!state.config" class="o_kd_picker d-flex flex-column flex-grow-1 align-items-center justify-content-center gap-3 p-4">
+                <h1 class="text-light">Kitchen Display</h1>
+                <p class="text-light opacity-75 mb-2">Which point of sale does this kitchen screen serve?</p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                    <button t-foreach="state.configs" t-as="cfg" t-key="cfg.id"
+                            class="btn btn-lg btn-light o_kd_picker_btn"
+                            t-on-click="() => this.selectConfig(cfg.id)">
+                        <span t-esc="cfg.name"/>
+                        <small t-if="!cfg.has_session" class="d-block text-muted">No open session</small>
+                    </button>
+                </div>
+                <p t-if="!state.configs.length" class="text-light">
+                    No point of sale uses the kitchen display. Enable it in Point of Sale &gt; Configuration &gt; Settings.
+                </p>
+                <button class="btn btn-link text-light mt-3" t-on-click="exit">Back</button>
+            </div>
+
+            <!-- Board -->
+            <t t-else="">
+                <header class="o_kd_header d-flex align-items-center gap-3 px-3 py-2">
+                    <span class="fs-4 fw-bold" t-esc="state.config.name"/>
+                    <span class="badge rounded-pill text-bg-light fs-6"><t t-esc="activeCount"/> active</span>
+                    <span t-if="!state.connected" class="badge text-bg-warning" title="Live updates are not connected. The board refreshes itself every few seconds instead.">Live updates off – auto-refreshing</span>
+                    <span class="ms-auto fs-4 fw-bold o_kd_clock" t-esc="clock"/>
+                    <button class="btn btn-sm" t-att-class="state.soundEnabled ? 'btn-light' : 'btn-outline-light'"
+                            t-on-click="toggleSound" title="Sound alerts">
+                        <i t-att-class="state.soundEnabled ? 'fa fa-volume-up' : 'fa fa-volume-off'"/>
+                        <span class="d-none d-md-inline ms-1" t-if="state.soundEnabled">Sound on</span>
+                        <span class="d-none d-md-inline ms-1" t-else="">Sound off</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" t-on-click="() => this.state.showDone = !this.state.showDone">
+                        <i class="fa fa-history"/><span class="d-none d-md-inline ms-1">Served (<t t-esc="doneOrders.length"/>)</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" t-on-click="toggleFullscreen" title="Full screen">
+                        <i class="fa fa-arrows-alt"/>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" t-on-click="switchConfig" title="Change point of sale">
+                        <i class="fa fa-exchange"/>
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" t-on-click="exit" title="Close">
+                        <i class="fa fa-times"/>
+                    </button>
+                </header>
+
+                <div t-if="state.soundEnabled and !state.audioReady" class="o_kd_sound_hint px-3 py-2 text-center" role="button" t-on-click="unlockAudio">
+                    <i class="fa fa-volume-off me-2"/>Tap anywhere on this screen once to turn on the sound alert for new orders
+                </div>
+
+                <!-- Recently served (recall) -->
+                <div t-if="state.showDone" class="o_kd_done_strip d-flex gap-2 px-3 py-2 overflow-auto">
+                    <span t-if="!doneOrders.length" class="text-light opacity-75">No recently served orders.</span>
+                    <div t-foreach="doneOrders" t-as="order" t-key="order.id"
+                         class="o_kd_done_chip d-flex align-items-center gap-2 px-3 py-1 rounded-pill">
+                        <span class="fw-bold">#<t t-esc="order.tracking_number"/></span>
+                        <span t-if="order.table" class="small" t-esc="order.table"/>
+                        <button class="btn btn-sm btn-link p-0" t-on-click="() => this.recall(order)">
+                            <i class="fa fa-undo"/> Recall
+                        </button>
+                    </div>
+                </div>
+
+                <div class="o_kd_columns d-flex flex-grow-1 gap-3 p-3 overflow-hidden">
+                    <section t-foreach="columns" t-as="col" t-key="col.key"
+                             t-attf-class="o_kd_column o_kd_column_#{col.key} d-flex flex-column">
+                        <div class="o_kd_column_title d-flex align-items-center justify-content-between px-2 pb-2">
+                            <span t-esc="col.title"/>
+                            <span class="badge rounded-pill text-bg-secondary" t-esc="col.orders.length"/>
+                        </div>
+                        <div class="o_kd_column_body d-flex flex-column gap-3 overflow-auto pe-1">
+                            <div t-if="!col.orders.length" class="o_kd_empty text-center py-5">—</div>
+                            <article t-foreach="col.orders" t-as="order" t-key="order.id"
+                                     t-attf-class="o_kd_card {{ urgencyClass(order) }} {{ isFresh(order) ? 'o_kd_fresh' : '' }}">
+                                <div class="o_kd_card_head d-flex align-items-start justify-content-between px-3 py-2">
+                                    <div>
+                                        <div class="o_kd_number">#<t t-esc="order.tracking_number"/></div>
+                                        <div class="small">
+                                            <span class="badge text-bg-dark me-1" t-esc="order.source_label"/>
+                                            <span t-if="order.preset" class="badge text-bg-light me-1" t-esc="order.preset"/>
+                                            <span t-if="!order.is_paid" class="badge text-bg-warning">Unpaid</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="o_kd_timer"><i class="fa fa-clock-o me-1"/><t t-esc="elapsedLabel(order)"/></div>
+                                        <div t-if="order.pickup_time" class="small">Pickup <t t-esc="pickupTime(order)"/></div>
+                                    </div>
+                                </div>
+                                <div class="o_kd_card_info px-3 pt-2">
+                                    <div t-if="order.table" class="fw-bold"><i class="fa fa-cutlery me-1"/><t t-esc="order.table"/></div>
+                                    <div t-if="order.customer"><i class="fa fa-user me-1"/><t t-esc="order.customer"/></div>
+                                    <div t-if="order.updated and order.kitchen_state !== 'cancel'" class="o_kd_flag mt-1">
+                                        <i class="fa fa-exclamation-triangle me-1"/>Order updated
+                                    </div>
+                                    <div t-if="order.kitchen_state === 'cancel'" class="o_kd_flag mt-1">
+                                        <i class="fa fa-ban me-1"/>CANCELLED – do not prepare
+                                    </div>
+                                    <div t-if="order.customer_note" class="o_kd_note mt-2">
+                                        <i class="fa fa-commenting me-1"/><t t-esc="order.customer_note"/>
+                                    </div>
+                                    <div t-if="order.internal_note" class="o_kd_note mt-2">
+                                        <i class="fa fa-sticky-note me-1"/><t t-esc="order.internal_note"/>
+                                    </div>
+                                </div>
+                                <ul class="o_kd_items list-unstyled px-3 py-2 mb-0">
+                                    <li t-foreach="order.items" t-as="item" t-key="item.id"
+                                        t-attf-class="o_kd_item d-flex gap-2 py-1 {{ item.done ? 'o_kd_item_done' : '' }} {{ item.is_combo_child ? 'ps-4' : '' }}"
+                                        t-on-click="() => this.toggleItem(order, item)">
+                                        <span class="o_kd_qty" t-esc="item.qty"/>
+                                        <div class="flex-grow-1">
+                                            <div class="o_kd_item_name" t-esc="item.name"/>
+                                            <div t-if="item.attributes" class="small opacity-75" t-esc="item.attributes"/>
+                                            <div t-if="item.note" class="small o_kd_item_note" t-esc="item.note"/>
+                                            <div t-if="item.customer_note" class="small o_kd_item_note" t-esc="item.customer_note"/>
+                                        </div>
+                                        <i t-att-class="item.done ? 'fa fa-check-square-o' : 'fa fa-square-o'"/>
+                                    </li>
+                                </ul>
+                                <div class="o_kd_card_actions d-flex gap-2 px-3 pb-3">
+                                    <t t-set="busy" t-value="state.busy[order.id]"/>
+                                    <t t-if="order.kitchen_state === 'new'">
+                                        <button class="btn btn-warning flex-grow-1" t-att-disabled="busy" t-on-click="() => this.start(order)">
+                                            <i class="fa fa-fire me-1"/>Start
+                                        </button>
+                                        <button class="btn btn-success flex-grow-1" t-att-disabled="busy" t-on-click="() => this.ready(order)">
+                                            <i class="fa fa-bell me-1"/>Ready
+                                        </button>
+                                    </t>
+                                    <t t-elif="order.kitchen_state === 'preparing'">
+                                        <button class="btn btn-outline-secondary" t-att-disabled="busy" t-on-click="() => this.recall(order)" title="Back to New">
+                                            <i class="fa fa-undo"/>
+                                        </button>
+                                        <button class="btn btn-success flex-grow-1" t-att-disabled="busy" t-on-click="() => this.ready(order)">
+                                            <i class="fa fa-bell me-1"/>Ready
+                                        </button>
+                                    </t>
+                                    <t t-elif="order.kitchen_state === 'ready'">
+                                        <button class="btn btn-outline-secondary" t-att-disabled="busy" t-on-click="() => this.recall(order)" title="Back to Preparing">
+                                            <i class="fa fa-undo"/>
+                                        </button>
+                                        <button class="btn btn-primary flex-grow-1" t-att-disabled="busy" t-on-click="() => this.served(order)">
+                                            <i class="fa fa-check me-1"/>Served / Picked up
+                                        </button>
+                                    </t>
+                                    <button t-elif="order.kitchen_state === 'cancel'" class="btn btn-danger flex-grow-1" t-on-click="() => this.dismiss(order)">
+                                        Dismiss
+                                    </button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

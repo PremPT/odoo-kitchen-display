@@ -1,0 +1,160 @@
+.o_kd {
+    --kd-bg: #15171a;
+    --kd-panel: #1f2328;
+    --kd-card: #ffffff;
+    --kd-text: #1d1f22;
+    --kd-ontime: #3a7bd5;
+    --kd-warning: #f0a020;
+    --kd-late: #d64545;
+    --kd-ready: #239b56;
+    --kd-cancel: #6c757d;
+
+    background: var(--kd-bg);
+    color: #f1f3f5;
+    min-height: 100vh;
+    font-size: 1rem;
+
+    .o_kd_header {
+        background: var(--kd-panel);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .o_kd_clock {
+        font-variant-numeric: tabular-nums;
+    }
+    .o_kd_picker_btn {
+        min-width: 220px;
+        padding: 1.25rem 1.5rem;
+    }
+    .o_kd_done_strip {
+        background: rgba(255, 255, 255, 0.04);
+    }
+    .o_kd_done_chip {
+        background: var(--kd-panel);
+        white-space: nowrap;
+        .btn-link {
+            color: #9ec5fe;
+        }
+    }
+
+    .o_kd_columns {
+        min-height: 0;
+    }
+    .o_kd_column {
+        flex: 1 1 0;
+        min-width: 280px;
+        min-height: 0;
+        background: var(--kd-panel);
+        border-radius: 14px;
+        padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+    }
+    .o_kd_column_title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .o_kd_column_new .o_kd_column_title { color: #9ec5fe; }
+    .o_kd_column_preparing .o_kd_column_title { color: #ffd17a; }
+    .o_kd_column_ready .o_kd_column_title { color: #7ee2a8; }
+    .o_kd_column_body {
+        min-height: 0;
+    }
+    .o_kd_empty {
+        opacity: 0.35;
+        font-size: 2rem;
+    }
+
+    .o_kd_card {
+        background: var(--kd-card);
+        color: var(--kd-text);
+        border-radius: 12px;
+        overflow: hidden;
+        border-top: 6px solid var(--kd-ontime);
+        flex: none;
+        &.o_kd_warning { border-top-color: var(--kd-warning); }
+        &.o_kd_late {
+            border-top-color: var(--kd-late);
+            .o_kd_timer { color: var(--kd-late); animation: o_kd_blink 1s steps(2) infinite; }
+        }
+        &.o_kd_ready { border-top-color: var(--kd-ready); }
+        &.o_kd_cancel {
+            border-top-color: var(--kd-cancel);
+            opacity: 0.85;
+            .o_kd_items { text-decoration: line-through; }
+            .o_kd_flag { color: var(--kd-late); }
+        }
+    }
+    .o_kd_card_head {
+        background: rgba(0, 0, 0, 0.04);
+    }
+    .o_kd_number {
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+    .o_kd_timer {
+        font-size: 1.2rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .o_kd_flag {
+        color: #b35c00;
+        font-weight: 700;
+    }
+    .o_kd_note {
+        background: #fff6d6;
+        border-radius: 6px;
+        padding: 0.25rem 0.5rem;
+        font-weight: 600;
+    }
+    .o_kd_item {
+        cursor: pointer;
+        border-bottom: 1px dashed #e3e3e3;
+        font-size: 1.1rem;
+        user-select: none;
+        &:last-child { border-bottom: 0; }
+        .o_kd_qty {
+            font-weight: 800;
+            min-width: 2rem;
+        }
+        .o_kd_item_name { font-weight: 600; }
+        .o_kd_item_note { color: #c0392b; font-weight: 600; }
+        &.o_kd_item_done {
+            opacity: 0.45;
+            .o_kd_item_name { text-decoration: line-through; }
+        }
+    }
+    .o_kd_card_actions .btn {
+        font-weight: 700;
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+    }
+}
+
+@keyframes o_kd_blink {
+    50% { opacity: 0.35; }
+}
+
+@media (max-width: 900px) {
+    .o_kd .o_kd_columns {
+        flex-direction: column;
+        overflow-y: auto !important;
+    }
+    .o_kd .o_kd_column {
+        min-width: 0;
+        flex: none;
+    }
+}
+
+.o_kd .o_kd_sound_hint {
+    background: #f0a020;
+    color: #1d1f22;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+.o_kd .o_kd_card.o_kd_fresh {
+    animation: o_kd_fresh 1s ease-in-out infinite;
+}
+@keyframes o_kd_fresh {
+    50% { box-shadow: 0 0 0 6px rgba(58, 123, 213, 0.75); }
+}
