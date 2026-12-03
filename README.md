@@ -144,16 +144,13 @@ Orders are shown in three columns, oldest first: **New**, **Preparing** and **Re
 | **No.** | **Part of the screen** | **Meaning** |
 |---|---|---|
 | **1** | **Point of sale name and N active** | The point of sale this screen serves, and the number of orders in New, Preparing and Ready. |
-| **2** | **Clock and header buttons** | Clock: current time.<br>Sound on / Sound off: turns the sound alerts on or off on this device.<br>Served (N): shows or hides the strip of recently served orders (4.7).<br>Full-screen button: switches the browser to full screen.<br>⇄: choose another point of sale.  ×: close the display and return to the Point of Sale dashboard. |
-| **3** | **Sound bar** | Browsers only allow sound after someone touches the page. Tap anywhere once to turn the sound alerts on (4.8). |
-| **4** | **Served strip** | Orders served in the last Keep served orders (min) minutes. Click Recall to bring an order back to the Ready column (4.7). |
-| **5** | **New column** | Orders just received, oldest first. The badge on the right is the number of orders. Start moves an order to Preparing; Ready skips Preparing. |
-| **6** | **Preparing column** | Orders being prepared. ↺ moves an order back to New; Ready moves it to Ready. A red timer means the order is late. |
-| **7** | **Ready column** | Orders waiting to be served or picked up. ↺ moves an order back to Preparing; Served / Picked up removes it from the board. |
+| **2** | **Clock and header buttons** | Clock: current time.<br>Served (N): shows or hides the strip of recently served orders (4.7).<br>Full-screen button: switches the browser to full screen.<br>⇄: choose another point of sale.  ×: close the display and return to the Point of Sale dashboard. |
+| **3** | **Served strip** | Orders served in the last Keep served orders (min) minutes. Click Recall to bring an order back to the Ready column (4.7). |
+| **4** | **New column** | Orders just received, oldest first. The badge on the right is the number of orders. Start moves an order to Preparing; Ready skips Preparing. |
+| **5** | **Preparing column** | Orders being prepared. ↺ moves an order back to New; Ready moves it to Ready. A red timer means the order is late. |
+| **6** | **Ready column** | Orders waiting to be served or picked up. ↺ moves an order back to Preparing; Served / Picked up removes it from the board. |
 
 *Table 5. Parts of the Kitchen Display (numbers in Figure 4)*
-
-When the live connection is down, the badge Live updates off – auto-refreshing appears next to N active. The board then refreshes itself every 8 seconds and still alerts.
 
 ### 4.4 Reading an order card
 
@@ -216,7 +213,7 @@ Click **Served (N)** to show the orders served in the last *Keep served orders (
 
 ### 4.8 Sound alerts
 
-The display beeps for a new order, an updated order and a cancelled order, and shows a message in the corner. Browsers only allow sound after someone has touched the page: if an orange bar asks you to *tap anywhere on this screen*, tap once. The Sound on / off choice is remembered on the device.
+The display beeps for a new order, an updated order and a cancelled order, and shows a message in the corner.
 
 ## 5. Customer: QR self-ordering
 
